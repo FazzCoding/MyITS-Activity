@@ -217,3 +217,11 @@ Aplikasi dirancang *single-port* (FastAPI melayani API sekaligus aset statis `fr
 - **`JWT_EXPIRE_MINUTES`:** Atur masa berlaku token sesuai kebutuhan keamanan (default `1440` menit / 24 jam).
 - **`CORS_ORIGINS`:** Sesuaikan dengan domain produksi jika frontend diakses dari origin terpisah.
 - **Perintah start produksi:** Jalankan tanpa `--reload`, misalnya `uvicorn app.main:app --host 0.0.0.0 --port $PORT` dari direktori `backend/`.
+
+---
+
+## Lisensi
+
+Kode sumber proyek ini dilisensikan di bawah **MIT License** (lihat file [LICENSE](LICENSE)).
+
+Aset merek dan logo ITS (`logo-myits-*.svg`, `advhum-*.png`) tetap merupakan hak milik Institut Teknologi Sepuluh Nopember (ITS) dan hanya digunakan untuk keperluan prototipe portofolio non-komersial.
