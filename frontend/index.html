@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="title.explore">Explore Event — myITS Activity</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="js/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="app-sidebar" data-i18n-aria="nav.sidebarAria" aria-label="Menu navigasi"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <div class="app-workspace">
+      <header id="app-topbar" class="app-topbar"></header>
+
+      <main class="main-content">
+        <div class="container">
+          <section class="hero-band">
+            <h1 id="explore-heading" data-i18n="explore.heading">Jelajah Kegiatan Pengembangan Diri ITS</h1>
+            <p id="explore-subtitle" class="hero-subtitle" data-i18n="explore.subtitle">
+              Temukan lomba, bootcamp, open recruitment, workshop, riset, dan kegiatan kampus lainnya lintas empat bidang pengembangan mahasiswa ITS.
+            </p>
+          </section>
+
+          <section class="filter-panel" data-i18n-aria="explore.filterAria" aria-label="Filter pencarian event">
+            <form id="filter-form" class="filter-grid">
+              <div class="filter-field">
+                <label for="filter-q" data-i18n="explore.searchLabel">Cari Event</label>
+                <input
+                  type="search"
+                  id="filter-q"
+                  name="q"
+                  class="form-input"
+                  data-i18n-placeholder="explore.searchPlaceholder"
+                  placeholder="Judul atau kata kunci..."
+                >
+              </div>
+
+              <div class="filter-field">
+                <label for="filter-category" data-i18n="explore.categoryLabel">Bidang</label>
+                <select id="filter-category" name="category" class="form-select">
+                  <option value="" data-i18n="common.allCategories">Semua Bidang</option>
+                  <option value="minat_bakat" data-i18n="cat.minat_bakat">Minat Bakat</option>
+                  <option value="kewirausahaan" data-i18n="cat.kewirausahaan">Kewirausahaan</option>
+                  <option value="manajerial" data-i18n="cat.manajerial">Manajerial</option>
+                  <option value="keilmiahan" data-i18n="cat.keilmiahan">Keilmiahan</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="filter-type" data-i18n="explore.typeLabel">Tipe</label>
+                <select id="filter-type" name="type" class="form-select">
+                  <option value="" data-i18n="common.allTypes">Semua Tipe</option>
+                  <option value="lomba" data-i18n="type.lomba">Lomba</option>
+                  <option value="bootcamp" data-i18n="type.bootcamp">Bootcamp</option>
+                  <option value="oprec" data-i18n="type.oprec">Oprec</option>
+                  <option value="workshop" data-i18n="type.workshop">Workshop</option>
+                  <option value="funmatch" data-i18n="type.funmatch">Funmatch</option>
+                  <option value="bazar" data-i18n="type.bazar">Bazar</option>
+                  <option value="riset" data-i18n="type.riset">Riset</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="filter-availability" data-i18n="explore.availabilityLabel">Ketersediaan</label>
+                <select id="filter-availability" name="availability" class="form-select">
+                  <option value="" data-i18n="common.allStatuses">Semua Status</option>
+                  <option value="open" data-i18n="availability.open">Dibuka</option>
+                  <option value="closed" data-i18n="availability.closed">Ditutup</option>
+                </select>
+              </div>
+
+              <div class="filter-actions">
+                <button type="button" id="reset-filter-btn" class="btn btn-secondary" data-i18n="common.reset">Reset</button>
+              </div>
+            </form>
+          </section>
+
+          <div id="results-meta" class="results-meta" aria-live="polite"></div>
+          <div id="events-container"></div>
+          <nav id="pagination-container" class="pagination hidden" data-i18n-aria="explore.paginationAria" aria-label="Navigasi halaman"></nav>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container site-footer-inner">
+          <span class="site-footer-text" data-i18n="footer.disclaimer">
+            Proyek portofolio independen (bukan layanan resmi ITS).
+          </span>
+          <div class="site-footer-brand">
+            <img class="footer-logo footer-logo--light" src="assets/advhum-blue.png" alt="ITS Advancing Humanity">
+            <img class="footer-logo footer-logo--dark" src="assets/advhum-white.png" alt="ITS Advancing Humanity">
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/explore.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="myITS Activity">
+  <rect width="32" height="32" rx="7" fill="#013880" />
+  <path d="M16 6.5L8.2 24.5h3.9l1.6-4h4.6l1.6 4h3.9L16 6.5zm-1.1 10.7L16 14.3l1.1 2.9h-2.2z" fill="#ffffff" />
+  <circle cx="24.5" cy="7.5" r="2.3" fill="#38bdf8" />
+</svg>

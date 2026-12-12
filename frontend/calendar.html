@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="title.calendar">Kalender Kegiatan — myITS Activity</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="js/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="app-sidebar" data-i18n-aria="nav.sidebarAria" aria-label="Menu navigasi"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <div class="app-workspace">
+      <header id="app-topbar" class="app-topbar"></header>
+
+      <main class="main-content">
+        <div class="container">
+          <section class="page-header-row">
+            <div>
+              <h1 data-i18n="calendar.heading">Kalender Kegiatan ITS</h1>
+              <p class="text-muted" data-i18n="calendar.subtitle">
+                Pantau batas waktu pendaftaran dan jadwal mulai kegiatan lintas empat bidang dalam tampilan bulanan (WIB).
+              </p>
+            </div>
+          </section>
+
+          <section class="calendar-controls" data-i18n-aria="calendar.controlsAria" aria-label="Kontrol dan filter kalender">
+            <div class="calendar-toolbar-row">
+              <div class="calendar-month-nav">
+                <button
+                  type="button"
+                  id="cal-prev-btn"
+                  class="icon-btn"
+                  data-i18n-aria="calendar.prevMonth"
+                  data-i18n-title="calendar.prevMonth"
+                  aria-label="Bulan sebelumnya"
+                  title="Bulan sebelumnya"
+                >
+                  &lsaquo;
+                </button>
+                <h2 id="cal-month-label" class="calendar-month-label">-</h2>
+                <button
+                  type="button"
+                  id="cal-next-btn"
+                  class="icon-btn"
+                  data-i18n-aria="calendar.nextMonth"
+                  data-i18n-title="calendar.nextMonth"
+                  aria-label="Bulan berikutnya"
+                  title="Bulan berikutnya"
+                >
+                  &rsaquo;
+                </button>
+                <button type="button" id="cal-today-btn" class="btn btn-secondary btn-sm" data-i18n="calendar.today">
+                  Hari Ini
+                </button>
+              </div>
+
+              <div class="calendar-legend" data-i18n-aria="calendar.legendAria" aria-label="Keterangan warna agenda">
+                <span class="legend-item">
+                  <span class="legend-dot legend-dot--deadline" aria-hidden="true"></span>
+                  <span data-i18n="calendar.legendDeadline">Batas Pendaftaran (Deadline)</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-dot legend-dot--start" aria-hidden="true"></span>
+                  <span data-i18n="calendar.legendStart">Mulai Kegiatan</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="calendar-filters">
+              <div class="filter-field">
+                <label for="cal-filter-category" data-i18n="explore.categoryLabel">Bidang</label>
+                <select id="cal-filter-category" class="form-select">
+                  <option value="" data-i18n="common.allCategories">Semua Bidang</option>
+                  <option value="minat_bakat" data-i18n="cat.minat_bakat">Minat Bakat</option>
+                  <option value="kewirausahaan" data-i18n="cat.kewirausahaan">Kewirausahaan</option>
+                  <option value="manajerial" data-i18n="cat.manajerial">Manajerial</option>
+                  <option value="keilmiahan" data-i18n="cat.keilmiahan">Keilmiahan</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="cal-filter-date-type" data-i18n="calendar.dateTypeLabel">Jenis Tanggal</label>
+                <select id="cal-filter-date-type" class="form-select">
+                  <option value="all" data-i18n="calendar.dateTypeAll">Semua (Deadline &amp; Mulai)</option>
+                  <option value="deadline" data-i18n="calendar.dateTypeDeadline">Batas Pendaftaran</option>
+                  <option value="start_date" data-i18n="calendar.dateTypeStart">Mulai Kegiatan</option>
+                </select>
+              </div>
+
+              <label id="cal-bookmark-filter-wrap" class="calendar-checkbox-wrap hidden" for="cal-bookmarked-only">
+                <input type="checkbox" id="cal-bookmarked-only">
+                <span data-i18n="calendar.bookmarkedOnly">Hanya Event Tersimpan</span>
+              </label>
+            </div>
+          </section>
+
+          <div id="calendar-status-container"></div>
+
+          <section id="calendar-wrapper" class="calendar-card hidden" data-i18n-aria="calendar.gridAria" aria-label="Grid kalender bulanan">
+            <div class="calendar-weekdays" role="row">
+              <div class="calendar-weekday" role="columnheader" data-i18n="calendar.dayMon">Sen</div>
+              <div class="calendar-weekday" role="columnheader" data-i18n="calendar.dayTue">Sel</div>
+              <div class="calendar-weekday" role="columnheader" data-i18n="calendar.dayWed">Rab</div>
+              <div class="calendar-weekday" role="columnheader" data-i18n="calendar.dayThu">Kam</div>
+              <div class="calendar-weekday" role="columnheader" data-i18n="calendar.dayFri">Jum</div>
+              <div class="calendar-weekday" role="columnheader" data-i18n="calendar.daySat">Sab</div>
+              <div class="calendar-weekday" role="columnheader" data-i18n="calendar.daySun">Min</div>
+            </div>
+            <div id="calendar-grid" class="calendar-grid"></div>
+          </section>
+
+          <section id="calendar-agenda-panel" class="calendar-agenda-panel hidden" aria-live="polite"></section>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container site-footer-inner">
+          <span class="site-footer-text" data-i18n="footer.disclaimer">
+            Proyek portofolio independen (bukan layanan resmi ITS).
+          </span>
+          <div class="site-footer-brand">
+            <img class="footer-logo footer-logo--light" src="assets/advhum-blue.png" alt="ITS Advancing Humanity">
+            <img class="footer-logo footer-logo--dark" src="assets/advhum-white.png" alt="ITS Advancing Humanity">
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/calendar.js"></script>
+</body>
+</html>

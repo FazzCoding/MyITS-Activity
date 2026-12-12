@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="title.login">Masuk — myITS Activity</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="js/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <header id="auth-topbar"></header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="auth-wrapper">
+        <section class="surface-card">
+          <div class="auth-header">
+            <h1 data-i18n="auth.loginHeading">Masuk ke myITS Activity</h1>
+            <p class="text-muted text-sm" data-i18n="auth.loginSubtitle">
+              Gunakan akun mahasiswa, penyelenggara, atau admin Anda.
+            </p>
+          </div>
+
+          <div id="auth-alert" class="alert hidden" role="alert"></div>
+
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="email" data-i18n="auth.emailLabel">Email</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="form-input"
+                data-i18n-placeholder="auth.emailPlaceholder"
+                placeholder="nama@student.its.ac.id"
+                autocomplete="email"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="password" data-i18n="auth.passwordLabel">Password</label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="form-input"
+                data-i18n-placeholder="auth.passwordPlaceholder"
+                placeholder="Masukkan password"
+                autocomplete="current-password"
+                required
+              >
+            </div>
+
+            <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block" data-i18n="auth.loginSubmit">
+              Masuk
+            </button>
+          </form>
+
+          <div class="auth-footer">
+            <span data-i18n="auth.noAccount">Belum punya akun mahasiswa?</span>
+            <a href="register.html" data-i18n="auth.registerNow">Daftar sekarang</a>
+          </div>
+
+          <aside class="demo-box" data-i18n-aria="auth.demoTitle" aria-label="Akun Demo (Seed Lokal)">
+            <div class="demo-box-title" data-i18n="auth.demoTitle">Akun Demo (Seed Lokal)</div>
+            <p class="demo-box-hint" data-i18n="auth.demoQuickHint">Klik peran di bawah untuk mengisi email &amp; password otomatis:</p>
+            <div class="demo-quick-grid">
+              <button type="button" class="btn btn-secondary btn-sm demo-quick-btn" data-demo-role="student" data-i18n="role.student">Mahasiswa</button>
+              <button type="button" class="btn btn-secondary btn-sm demo-quick-btn" data-demo-role="organizer" data-i18n="role.organizer">Penyelenggara</button>
+              <button type="button" class="btn btn-secondary btn-sm demo-quick-btn" data-demo-role="admin" data-i18n="role.admin">Admin</button>
+            </div>
+            <ul class="demo-list">
+              <li><span data-i18n="auth.demoStudent">Mahasiswa:</span> <code>student@sinergi.its.ac.id</code> / <code>StudentITS2026!</code></li>
+              <li><span data-i18n="auth.demoOrganizer">Penyelenggara:</span> <code>organizer@sinergi.its.ac.id</code> / <code>OrganizerITS2026!</code></li>
+              <li><span data-i18n="auth.demoAdmin">Admin:</span> <code>admin@sinergi.its.ac.id</code> / <code>AdminITS2026!</code></li>
+            </ul>
+          </aside>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer-inner">
+      <span class="site-footer-text" data-i18n="footer.disclaimer">
+        Proyek portofolio independen (bukan layanan resmi ITS).
+      </span>
+      <div class="site-footer-brand">
+        <img class="footer-logo footer-logo--light" src="assets/advhum-blue.png" alt="ITS Advancing Humanity">
+        <img class="footer-logo footer-logo--dark" src="assets/advhum-white.png" alt="ITS Advancing Humanity">
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/auth-pages.js"></script>
+</body>
+</html>

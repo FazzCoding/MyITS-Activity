@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="title.admin">Panel Moderasi Admin — myITS Activity</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="js/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="app-sidebar" data-i18n-aria="nav.sidebarAria" aria-label="Menu navigasi"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <div class="app-workspace">
+      <header id="app-topbar" class="app-topbar"></header>
+
+      <main class="main-content">
+        <div class="container">
+          <section class="page-header-row">
+            <div>
+              <h1 data-i18n="admin.heading">Moderasi Event</h1>
+              <p class="text-muted" data-i18n="admin.subtitle">Tinjau pengajuan event dari penyelenggara sebelum dipublikasikan ke mahasiswa.</p>
+            </div>
+          </section>
+
+          <div id="admin-alert" class="alert hidden" role="alert"></div>
+
+          <div class="tabs" role="tablist" data-i18n-aria="admin.tabsAria" aria-label="Filter status moderasi">
+            <button type="button" class="tab-btn is-active" data-status="pending" role="tab" aria-selected="true" data-i18n="admin.tabPending">
+              Menunggu (pending)
+            </button>
+            <button type="button" class="tab-btn" data-status="published" role="tab" aria-selected="false" data-i18n="admin.tabPublished">
+              Tayang (published)
+            </button>
+            <button type="button" class="tab-btn" data-status="rejected" role="tab" aria-selected="false" data-i18n="admin.tabRejected">
+              Ditolak (rejected)
+            </button>
+            <button type="button" class="tab-btn" data-status="all" role="tab" aria-selected="false" data-i18n="admin.tabAll">
+              Semua (all)
+            </button>
+          </div>
+
+          <div id="admin-events-container"></div>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container site-footer-inner">
+          <span class="site-footer-text" data-i18n="footer.disclaimer">
+            Proyek portofolio independen (bukan layanan resmi ITS).
+          </span>
+          <div class="site-footer-brand">
+            <img class="footer-logo footer-logo--light" src="assets/advhum-blue.png" alt="ITS Advancing Humanity">
+            <img class="footer-logo footer-logo--dark" src="assets/advhum-white.png" alt="ITS Advancing Humanity">
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

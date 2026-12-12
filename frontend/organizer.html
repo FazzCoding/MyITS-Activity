@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="title.organizer">Dashboard Organizer — myITS Activity</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="js/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="app-sidebar" data-i18n-aria="nav.sidebarAria" aria-label="Menu navigasi"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <div class="app-workspace">
+      <header id="app-topbar" class="app-topbar"></header>
+
+      <main class="main-content">
+        <div class="container">
+          <section class="page-header-row">
+            <div>
+              <h1 data-i18n="organizer.heading">Dashboard Organizer</h1>
+              <p class="text-muted" data-i18n="organizer.subtitle">Kelola informasi kegiatan dan tautan pendaftaran eksternal yang Anda selenggarakan.</p>
+            </div>
+            <button type="button" id="open-create-modal-btn" class="btn btn-primary" data-i18n="organizer.createBtn">
+              Buat Event Baru
+            </button>
+          </section>
+
+          <div id="page-alert" class="alert hidden" role="alert"></div>
+          <div id="organizer-events-container"></div>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container site-footer-inner">
+          <span class="site-footer-text" data-i18n="footer.disclaimer">
+            Proyek portofolio independen (bukan layanan resmi ITS).
+          </span>
+          <div class="site-footer-brand">
+            <img class="footer-logo footer-logo--light" src="assets/advhum-blue.png" alt="ITS Advancing Humanity">
+            <img class="footer-logo footer-logo--dark" src="assets/advhum-white.png" alt="ITS Advancing Humanity">
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal Buat / Edit Event -->
+  <div id="event-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="event-modal-title" data-i18n="organizer.modalCreateTitle">Buat Event Baru</h2>
+        <button type="button" id="close-event-modal-btn" class="btn btn-secondary btn-sm" data-i18n="common.close">Tutup</button>
+      </div>
+
+      <form id="event-form" novalidate>
+        <div class="modal-body">
+          <div id="create-pending-note" class="alert alert-info" data-i18n="organizer.createPendingNote">
+            Event baru otomatis berstatus Menunggu Moderasi sampai disetujui oleh admin agar tampil di halaman Explore.
+          </div>
+          <div id="edit-published-note" class="alert alert-info hidden" data-i18n="organizer.editPublishedNote">
+            Event ini sudah tayang. Perubahan yang Anda simpan akan langsung diperbarui dan statusnya tetap Dipublikasikan.
+          </div>
+          <div id="event-modal-alert" class="alert hidden" role="alert"></div>
+
+          <div class="form-group">
+            <label class="form-label" for="ev-title" data-i18n="organizer.titleLabel">Judul Event</label>
+            <input
+              type="text"
+              id="ev-title"
+              name="title"
+              class="form-input"
+              minlength="3"
+              maxlength="200"
+              data-i18n-placeholder="organizer.titlePlaceholder"
+              placeholder="Contoh: Workshop Machine Learning ITS 2026"
+              required
+            >
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="ev-category" data-i18n="explore.categoryLabel">Bidang</label>
+              <select id="ev-category" name="category" class="form-select" required>
+                <option value="minat_bakat" data-i18n="cat.minat_bakat">Minat Bakat</option>
+                <option value="kewirausahaan" data-i18n="cat.kewirausahaan">Kewirausahaan</option>
+                <option value="manajerial" data-i18n="cat.manajerial">Manajerial</option>
+                <option value="keilmiahan" data-i18n="cat.keilmiahan">Keilmiahan</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="ev-type" data-i18n="organizer.typeLabel">Tipe Kegiatan</label>
+              <select id="ev-type" name="type" class="form-select" required>
+                <option value="lomba" data-i18n="type.lomba">Lomba</option>
+                <option value="bootcamp" data-i18n="type.bootcamp">Bootcamp</option>
+                <option value="oprec" data-i18n="type.oprec">Oprec</option>
+                <option value="workshop" data-i18n="type.workshop">Workshop</option>
+                <option value="funmatch" data-i18n="type.funmatch">Funmatch</option>
+                <option value="bazar" data-i18n="type.bazar">Bazar</option>
+                <option value="riset" data-i18n="type.riset">Riset</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="ev-registration-url" data-i18n="organizer.regUrlLabel">Link Pendaftaran (Wajib)</label>
+            <input
+              type="url"
+              id="ev-registration-url"
+              name="registration_url"
+              class="form-input"
+              maxlength="500"
+              data-i18n-placeholder="organizer.regUrlPlaceholder"
+              placeholder="https://forms.gle/... atau https://linktr.ee/..."
+              required
+            >
+            <p class="form-hint" data-i18n="organizer.regUrlHint">Masukkan tautan formulir resmi panitia (diawali http:// atau https://).</p>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="ev-deadline" data-i18n="detail.deadline">Batas Pendaftaran</label>
+              <input
+                type="datetime-local"
+                id="ev-deadline"
+                name="deadline"
+                class="form-input"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="ev-quota" data-i18n="organizer.quotaLabel">Perkiraan Kuota (Opsional)</label>
+              <input
+                type="number"
+                id="ev-quota"
+                name="quota"
+                class="form-input"
+                min="1"
+                step="1"
+                data-i18n-placeholder="organizer.quotaPlaceholder"
+                placeholder="Kosongkan jika tidak dibatasi"
+              >
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="ev-start-date" data-i18n="organizer.startDateLabel">Tanggal Mulai (Opsional)</label>
+              <input type="datetime-local" id="ev-start-date" name="start_date" class="form-input">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="ev-end-date" data-i18n="organizer.endDateLabel">Tanggal Selesai (Opsional)</label>
+              <input type="datetime-local" id="ev-end-date" name="end_date" class="form-input">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="ev-poster-url" data-i18n="organizer.posterUrlLabel">URL Poster (Opsional)</label>
+            <input
+              type="url"
+              id="ev-poster-url"
+              name="poster_url"
+              class="form-input"
+              maxlength="500"
+              placeholder="https://example.com/poster.jpg"
+            >
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="ev-description" data-i18n="organizer.descLabel">Deskripsi Event</label>
+            <textarea
+              id="ev-description"
+              name="description"
+              class="form-textarea"
+              minlength="10"
+              data-i18n-placeholder="organizer.descPlaceholder"
+              placeholder="Jelaskan detail acara, syarat peserta, dan manfaat kegiatan..."
+              required
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancel-event-modal-btn" class="btn btn-secondary" data-i18n="common.cancel">Batal</button>
+          <button type="submit" id="save-event-btn" class="btn btn-primary" data-i18n="organizer.saveCreate">Buat Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/organizer.js"></script>
+</body>
+</html>

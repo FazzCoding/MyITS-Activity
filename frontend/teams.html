@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="title.teams">Papan Cari Tim — myITS Activity</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="js/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="app-sidebar" data-i18n-aria="nav.sidebarAria" aria-label="Menu navigasi"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <div class="app-workspace">
+      <header id="app-topbar" class="app-topbar"></header>
+
+      <main class="main-content">
+        <div class="container">
+          <section class="page-header-row">
+            <div>
+              <h1 data-i18n="teams.heading">Papan Cari Tim Lomba</h1>
+              <p class="text-muted" data-i18n="teams.subtitle">
+                Temukan rekan tim lintas departemen untuk lomba di myITS Activity maupun kompetisi eksternal, lalu hubungi langsung lewat WhatsApp.
+              </p>
+            </div>
+            <div id="teams-header-action"></div>
+          </section>
+
+          <div id="teams-alert" class="alert hidden" role="alert"></div>
+
+          <section class="filter-panel" data-i18n-aria="teams.filterAria" aria-label="Filter papan cari tim">
+            <form id="team-filter-form" class="filter-grid filter-grid-3">
+              <div class="filter-field">
+                <label for="team-filter-q" data-i18n="teams.searchLabel">Cari Lomba atau Posisi</label>
+                <input
+                  type="search"
+                  id="team-filter-q"
+                  name="q"
+                  class="form-input"
+                  data-i18n-placeholder="teams.searchPlaceholder"
+                  placeholder="Contoh: GEMASTIK, UI/UX, Backend..."
+                >
+              </div>
+
+              <div class="filter-field">
+                <label for="team-filter-category" data-i18n="explore.categoryLabel">Bidang</label>
+                <select id="team-filter-category" name="category" class="form-select">
+                  <option value="" data-i18n="common.allCategories">Semua Bidang</option>
+                  <option value="minat_bakat" data-i18n="cat.minat_bakat">Minat Bakat</option>
+                  <option value="kewirausahaan" data-i18n="cat.kewirausahaan">Kewirausahaan</option>
+                  <option value="manajerial" data-i18n="cat.manajerial">Manajerial</option>
+                  <option value="keilmiahan" data-i18n="cat.keilmiahan">Keilmiahan</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="team-filter-status" data-i18n="teams.statusLabel">Status Pencarian</label>
+                <select id="team-filter-status" name="status" class="form-select">
+                  <option value="open" selected data-i18n="teamStatus.open">Mencari Tim</option>
+                  <option value="closed" data-i18n="teamStatus.closed">Sudah Penuh</option>
+                  <option value="all" data-i18n="common.allStatuses">Semua Status</option>
+                </select>
+              </div>
+
+              <div class="filter-actions">
+                <button type="submit" class="btn btn-primary" data-i18n="common.apply">Terapkan</button>
+                <button type="button" id="team-reset-btn" class="btn btn-secondary" data-i18n="common.reset">Reset</button>
+              </div>
+            </form>
+          </section>
+
+          <div id="teams-meta" class="results-meta" aria-live="polite"></div>
+          <div id="teams-container"></div>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container site-footer-inner">
+          <span class="site-footer-text" data-i18n="footer.disclaimer">
+            Proyek portofolio independen (bukan layanan resmi ITS).
+          </span>
+          <div class="site-footer-brand">
+            <img class="footer-logo footer-logo--light" src="assets/advhum-blue.png" alt="ITS Advancing Humanity">
+            <img class="footer-logo footer-logo--dark" src="assets/advhum-white.png" alt="ITS Advancing Humanity">
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal Buat Postingan Cari Tim -->
+  <div id="team-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="team-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="team-modal-title" data-i18n="teams.modalTitle">Buat Postingan Cari Tim</h2>
+        <button type="button" id="close-team-modal-btn" class="btn btn-secondary btn-sm" data-i18n="common.close">Tutup</button>
+      </div>
+
+      <form id="team-form" novalidate>
+        <div class="modal-body">
+          <div id="team-modal-alert" class="alert hidden" role="alert"></div>
+
+          <div class="form-group">
+            <label class="form-label" for="team-event-select" data-i18n="teams.linkEventLabel">Tautkan Event myITS Activity (Opsional)</label>
+            <select id="team-event-select" name="event_id" class="form-select">
+              <option value="" data-i18n="teams.linkEventExternal">Lomba Eksternal / Ketik Sendiri</option>
+            </select>
+            <p class="form-hint" data-i18n="teams.linkEventHint">Pilih event dari direktori untuk mengisi nama lomba dan bidang otomatis, atau ketik manual untuk lomba eksternal.</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="team-competition-name" data-i18n="teams.compNameLabel">Nama Lomba / Kegiatan</label>
+            <input
+              type="text"
+              id="team-competition-name"
+              name="competition_name"
+              class="form-input"
+              minlength="3"
+              maxlength="200"
+              data-i18n-placeholder="teams.compNamePlaceholder"
+              placeholder="Contoh: GEMASTIK XIX — Pengembangan Perangkat Lunak"
+              required
+            >
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="team-category" data-i18n="explore.categoryLabel">Bidang</label>
+              <select id="team-category" name="category" class="form-select" required>
+                <option value="keilmiahan" data-i18n="cat.keilmiahan">Keilmiahan</option>
+                <option value="kewirausahaan" data-i18n="cat.kewirausahaan">Kewirausahaan</option>
+                <option value="minat_bakat" data-i18n="cat.minat_bakat">Minat Bakat</option>
+                <option value="manajerial" data-i18n="cat.manajerial">Manajerial</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="team-slots" data-i18n="teams.slotsLabel">Kebutuhan Orang</label>
+              <input
+                type="number"
+                id="team-slots"
+                name="slots_needed"
+                class="form-input"
+                min="1"
+                max="50"
+                step="1"
+                value="1"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="team-roles" data-i18n="teams.rolesLabel">Posisi yang Dicari</label>
+              <input
+                type="text"
+                id="team-roles"
+                name="roles_needed"
+                class="form-input"
+                minlength="2"
+                maxlength="255"
+                data-i18n-placeholder="teams.rolesPlaceholder"
+                placeholder="Contoh: UI/UX Designer, Backend"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="team-whatsapp" data-i18n="teams.waInputLabel">Nomor CP WhatsApp</label>
+              <input
+                type="tel"
+                id="team-whatsapp"
+                name="whatsapp_contact"
+                class="form-input"
+                minlength="9"
+                maxlength="30"
+                data-i18n-placeholder="teams.waInputPlaceholder"
+                placeholder="Contoh: 081234567890"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="team-description" data-i18n="teams.descLabel">Deskripsi &amp; Kriteria Rekan Tim</label>
+            <textarea
+              id="team-description"
+              name="description"
+              class="form-textarea"
+              minlength="10"
+              data-i18n-placeholder="teams.descPlaceholder"
+              placeholder="Jelaskan kondisi tim saat ini, target lomba, dan kriteria rekan yang dicari..."
+              required
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancel-team-modal-btn" class="btn btn-secondary" data-i18n="common.cancel">Batal</button>
+          <button type="submit" id="save-team-btn" class="btn btn-primary" data-i18n="teams.publishBtn">Publikasikan Postingan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/teams.js"></script>
+</body>
+</html>
