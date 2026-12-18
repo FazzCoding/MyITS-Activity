@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="title.settings">Pengaturan — myITS Activity</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="js/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="app-sidebar" data-i18n-aria="nav.sidebarAria" aria-label="Menu navigasi"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <div class="app-workspace">
+      <header id="app-topbar" class="app-topbar"></header>
+
+      <main class="main-content">
+        <div class="container">
+          <section class="page-header-row">
+            <div>
+              <h1 data-i18n="settings.heading">Pengaturan</h1>
+              <p class="text-muted" data-i18n="settings.subtitle">
+                Atur mode tampilan dan bahasa antarmuka myITS Activity sesuai kenyamanan Anda.
+              </p>
+            </div>
+          </section>
+
+          <div class="settings-stack">
+            <section class="surface-card" aria-labelledby="settings-theme-heading">
+              <div class="settings-card-header">
+                <div>
+                  <h2 id="settings-theme-heading" data-i18n="settings.themeHeading">Mode Tampilan</h2>
+                  <p data-i18n="settings.themeSubtitle">Pilih tema terang atau gelap untuk seluruh halaman aplikasi.</p>
+                </div>
+              </div>
+
+              <div class="choice-grid" role="radiogroup" data-i18n-aria="settings.themeAria" aria-label="Pilih mode tampilan">
+                <button
+                  type="button"
+                  class="choice-card"
+                  data-theme-choice="light"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <div class="choice-card-main">
+                    <span class="choice-card-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2"></path>
+                        <path d="M12 20v2"></path>
+                        <path d="m4.93 4.93 1.41 1.41"></path>
+                        <path d="m17.66 17.66 1.41 1.41"></path>
+                        <path d="M2 12h2"></path>
+                        <path d="M20 12h2"></path>
+                        <path d="m6.34 17.66-1.41 1.41"></path>
+                        <path d="m19.07 4.93-1.41 1.41"></path>
+                      </svg>
+                    </span>
+                    <div>
+                      <span class="choice-card-title" data-i18n="settings.themeLightTitle">Mode Terang</span>
+                      <span class="choice-card-desc" data-i18n="settings.themeLightDesc">Tampilan bersih berlatar terang ala myITS Portal.</span>
+                    </div>
+                  </div>
+                  <span class="choice-radio" aria-hidden="true"></span>
+                </button>
+
+                <button
+                  type="button"
+                  class="choice-card"
+                  data-theme-choice="dark"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <div class="choice-card-main">
+                    <span class="choice-card-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                      </svg>
+                    </span>
+                    <div>
+                      <span class="choice-card-title" data-i18n="settings.themeDarkTitle">Mode Gelap</span>
+                      <span class="choice-card-desc" data-i18n="settings.themeDarkDesc">Permukaan charcoal netral yang nyaman di ruangan redup.</span>
+                    </div>
+                  </div>
+                  <span class="choice-radio" aria-hidden="true"></span>
+                </button>
+              </div>
+            </section>
+
+            <section class="surface-card" aria-labelledby="settings-lang-heading">
+              <div class="settings-card-header">
+                <div>
+                  <h2 id="settings-lang-heading" data-i18n="settings.langHeading">Bahasa</h2>
+                  <p data-i18n="settings.langSubtitle">Pilih bahasa antarmuka dan format tanggal yang ditampilkan.</p>
+                </div>
+              </div>
+
+              <div class="choice-grid" role="radiogroup" data-i18n-aria="settings.langAria" aria-label="Pilih bahasa antarmuka">
+                <button
+                  type="button"
+                  class="choice-card"
+                  data-lang-choice="id"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <div class="choice-card-main">
+                    <span class="choice-card-icon" aria-hidden="true">ID</span>
+                    <div>
+                      <span class="choice-card-title" data-i18n="settings.langIdTitle">Indonesia</span>
+                      <span class="choice-card-desc" data-i18n="settings.langIdDesc">Bahasa Indonesia (default ekosistem ITS).</span>
+                    </div>
+                  </div>
+                  <span class="choice-radio" aria-hidden="true"></span>
+                </button>
+
+                <button
+                  type="button"
+                  class="choice-card"
+                  data-lang-choice="en"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <div class="choice-card-main">
+                    <span class="choice-card-icon" aria-hidden="true">EN</span>
+                    <div>
+                      <span class="choice-card-title" data-i18n="settings.langEnTitle">Inggris</span>
+                      <span class="choice-card-desc" data-i18n="settings.langEnDesc">English interface &amp; date formatting.</span>
+                    </div>
+                  </div>
+                  <span class="choice-radio" aria-hidden="true"></span>
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container site-footer-inner">
+          <span class="site-footer-text" data-i18n="footer.disclaimer">
+            Proyek portofolio independen (bukan layanan resmi ITS).
+          </span>
+          <div class="site-footer-brand">
+            <img class="footer-logo footer-logo--light" src="assets/advhum-blue.png" alt="ITS Advancing Humanity">
+            <img class="footer-logo footer-logo--dark" src="assets/advhum-white.png" alt="ITS Advancing Humanity">
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/settings.js"></script>
+</body>
+</html>

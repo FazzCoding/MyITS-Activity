@@ -5,6 +5,7 @@ import {
   formatDateWIB,
   getAvailabilityLabel,
   getCategoryLabel,
+  getDeadlineUrgency,
   getTypeLabel,
   isSafeHttpUrl,
 } from "./config.js";
@@ -12,6 +13,7 @@ import { t } from "./i18n.js";
 import { showToast } from "./toast.js";
 
 const alertBox = document.getElementById("bookmarks-alert");
+const urgentBanner = document.getElementById("bookmarks-urgent-banner");
 const container = document.getElementById("bookmarks-container");
 
 let lastItems = null;
@@ -28,10 +30,35 @@ function hideAlert() {
 }
 
 function renderLoading() {
+  if (urgentBanner) {
+    urgentBanner.className = "hidden";
+    urgentBanner.innerHTML = "";
+  }
+  const skeletonCards = Array.from({ length: 3 }, () => `
+    <div class="skeleton-card" aria-hidden="true">
+      <div class="skeleton-row">
+        <div class="skeleton-group">
+          <span class="skeleton skeleton-badge"></span>
+          <span class="skeleton skeleton-badge" style="width: 72px;"></span>
+        </div>
+        <span class="skeleton skeleton-badge" style="width: 64px;"></span>
+      </div>
+      <span class="skeleton skeleton-line skeleton-line--title"></span>
+      <span class="skeleton skeleton-line skeleton-line--md"></span>
+      <div class="skeleton-footer">
+        <span class="skeleton skeleton-line skeleton-line--sm"></span>
+        <div class="skeleton-group">
+          <span class="skeleton skeleton-btn"></span>
+          <span class="skeleton skeleton-btn" style="width: 84px;"></span>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
   container.innerHTML = `
-    <div class="state-box">
-      <h3>${escapeHtml(t("bookmarks.loadingTitle"))}</h3>
-      <p>${escapeHtml(t("bookmarks.loadingDesc"))}</p>
+    <div class="stack-list" aria-busy="true" aria-label="${escapeHtml(t("bookmarks.loadingTitle"))}">
+      <span class="sr-only">${escapeHtml(t("bookmarks.loadingTitle"))}</span>
+      ${skeletonCards}
     </div>
   `;
 }
@@ -60,10 +87,56 @@ function renderEmpty() {
   `;
 }
 
+function renderUrgentBanner(items) {
+  if (!urgentBanner) {
+    return;
+  }
+
+  const urgentItems = items
+    .map((item) => ({
+      item,
+      urgency: getDeadlineUrgency(item.event_deadline, item.availability),
+    }))
+    .filter((entry) => Boolean(entry.urgency))
+    .sort((a, b) => a.urgency.daysLeft - b.urgency.daysLeft);
+
+  if (urgentItems.length === 0) {
+    urgentBanner.className = "hidden";
+    urgentBanner.innerHTML = "";
+    return;
+  }
+
+  const previewTitles = urgentItems
+    .slice(0, 2)
+    .map((entry) => `${entry.item.event_title} (${entry.urgency.label})`)
+    .join(", ");
+  const extraCount = urgentItems.length > 2
+    ? ` ${t("bookmarks.urgentMore", { count: urgentItems.length - 2 })}`
+    : "";
+
+  urgentBanner.className = "urgent-banner";
+  urgentBanner.innerHTML = `
+    <div class="urgent-banner-main">
+      <svg class="urgent-banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+      <div>
+        <div class="urgent-banner-title">${escapeHtml(t("bookmarks.urgentTitle", { count: urgentItems.length }))}</div>
+        <p class="urgent-banner-desc">${escapeHtml(previewTitles)}${escapeHtml(extraCount)}</p>
+      </div>
+    </div>
+  `;
+}
+
 function renderBookmarkCard(item) {
   const categoryLabel = getCategoryLabel(item.event_category);
   const typeLabel = getTypeLabel(item.event_type);
   const availabilityLabel = getAvailabilityLabel(item.availability);
+  const urgency = getDeadlineUrgency(item.event_deadline, item.availability);
+  const urgencyBadgeHtml = urgency
+    ? `<span class="badge ${urgency.isToday ? "badge-urgent-today" : "badge-urgent"}">${escapeHtml(urgency.label)}</span>`
+    : "";
   const organizerText = t("common.byOrganizer", {
     name: item.organizer_name || t("common.defaultOrganizer"),
   });
@@ -102,7 +175,10 @@ function renderBookmarkCard(item) {
             ${escapeHtml(organizerText)}
           </p>
         </div>
-        <span class="badge badge-${escapeHtml(item.availability)}">${escapeHtml(availabilityLabel)}</span>
+        <div class="badge-row">
+          ${urgencyBadgeHtml}
+          <span class="badge badge-${escapeHtml(item.availability)}">${escapeHtml(availabilityLabel)}</span>
+        </div>
       </div>
 
       <div class="list-card-meta">
@@ -143,6 +219,10 @@ function renderBookmarkCard(item) {
 
 function renderCurrentView() {
   if (lastErrorMessage !== null) {
+    if (urgentBanner) {
+      urgentBanner.className = "hidden";
+      urgentBanner.innerHTML = "";
+    }
     renderError(lastErrorMessage);
     return;
   }
@@ -150,9 +230,14 @@ function renderCurrentView() {
     return;
   }
   if (lastItems.length === 0) {
+    if (urgentBanner) {
+      urgentBanner.className = "hidden";
+      urgentBanner.innerHTML = "";
+    }
     renderEmpty();
     return;
   }
+  renderUrgentBanner(lastItems);
   container.innerHTML = `<div class="stack-list">${lastItems.map(renderBookmarkCard).join("")}</div>`;
 }
 

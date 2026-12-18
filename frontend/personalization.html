@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="title.personalization">Personalisasi — myITS Activity</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="js/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="app-sidebar" data-i18n-aria="nav.sidebarAria" aria-label="Menu navigasi"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <div class="app-workspace">
+      <header id="app-topbar" class="app-topbar"></header>
+
+      <main class="main-content">
+        <div class="container">
+          <section class="page-header-row">
+            <div>
+              <h1 data-i18n="personalization.heading">Personalisasi</h1>
+              <p class="text-muted" data-i18n="personalization.subtitle">
+                Sesuaikan warna aksen antarmuka dan bidang minat untuk menyaring rekomendasi event secara instan.
+              </p>
+            </div>
+          </section>
+
+          <div class="settings-stack">
+            <section class="surface-card" aria-labelledby="personalization-accent-heading">
+              <div class="settings-card-header">
+                <div>
+                  <h2 id="personalization-accent-heading" data-i18n="personalization.accentHeading">Warna Aksen</h2>
+                  <p data-i18n="personalization.accentSubtitle">Pilih warna aksen utama untuk tombol, tautan, dan indikator navigasi aktif.</p>
+                </div>
+              </div>
+
+              <div id="accent-picker-grid" class="accent-grid" role="group" data-i18n-aria="personalization.accentAria" aria-label="Pilih warna aksen"></div>
+            </section>
+
+            <section class="surface-card" aria-labelledby="personalization-interests-heading">
+              <div class="settings-card-header">
+                <div>
+                  <h2 id="personalization-interests-heading" data-i18n="personalization.interestsHeading">Preferensi Bidang Minat</h2>
+                  <p data-i18n="personalization.interestsSubtitle">Pilih satu atau lebih bidang ITS untuk mengaktifkan filter cepat "Sesuai Minatku" di halaman Explore.</p>
+                </div>
+              </div>
+
+              <div id="interests-picker-grid" class="interest-grid" role="group" data-i18n-aria="personalization.interestsAria" aria-label="Pilih bidang minat"></div>
+
+              <div class="settings-card-footer">
+                <span id="interests-summary" class="text-muted text-sm"></span>
+                <div class="action-group">
+                  <button type="button" id="reset-interests-btn" class="btn btn-secondary btn-sm" data-i18n="personalization.resetInterestsBtn">
+                    Reset Minat
+                  </button>
+                  <a class="btn btn-primary btn-sm" href="index.html" data-i18n="personalization.goExploreBtn">
+                    Buka Explore
+                  </a>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container site-footer-inner">
+          <span class="site-footer-text" data-i18n="footer.disclaimer">
+            Proyek portofolio independen (bukan layanan resmi ITS).
+          </span>
+          <div class="site-footer-brand">
+            <img class="footer-logo footer-logo--light" src="assets/advhum-blue.png" alt="ITS Advancing Humanity">
+            <img class="footer-logo footer-logo--dark" src="assets/advhum-white.png" alt="ITS Advancing Humanity">
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/personalization.js"></script>
+</body>
+</html>

@@ -1,10 +1,12 @@
 import { apiRequest } from "./api.js";
 import { getCurrentUser, renderNavbar } from "./auth.js";
 import {
+  copyTextToClipboard,
   escapeHtml,
   formatDateWIB,
   getAvailabilityLabel,
   getCategoryLabel,
+  getDeadlineUrgency,
   getTypeLabel,
   isSafeHttpUrl,
 } from "./config.js";
@@ -89,7 +91,15 @@ function buildActionPanel(event, user) {
     `
     : "";
 
-  return `${registrationBlock}${bookmarkBlock}`;
+  const shareBlock = `
+    <div class="detail-secondary-actions">
+      <button type="button" id="copy-event-link-btn" class="btn btn-secondary btn-block">
+        ${escapeHtml(t("common.copyLink"))}
+      </button>
+    </div>
+  `;
+
+  return `${registrationBlock}${shareBlock}${bookmarkBlock}`;
 }
 
 function renderEventDetail(event, user) {
@@ -98,6 +108,10 @@ function renderEventDetail(event, user) {
   const categoryLabel = getCategoryLabel(event.category);
   const typeLabel = getTypeLabel(event.type);
   const availabilityLabel = getAvailabilityLabel(event.availability);
+  const urgency = getDeadlineUrgency(event.deadline, event.availability);
+  const urgencyBadgeHtml = urgency
+    ? `<span class="badge ${urgency.isToday ? "badge-urgent-today" : "badge-urgent"}">${escapeHtml(urgency.label)}</span>`
+    : "";
 
   const posterHtml = isSafeHttpUrl(event.poster_url)
     ? `
@@ -122,11 +136,17 @@ function renderEventDetail(event, user) {
           <span class="badge badge-cat-${escapeHtml(event.category)}">${escapeHtml(categoryLabel)}</span>
           <span class="badge badge-neutral">${escapeHtml(typeLabel)}</span>
           <span class="badge badge-${escapeHtml(event.availability)}">${escapeHtml(availabilityLabel)}</span>
+          ${urgencyBadgeHtml}
         </div>
 
         <h1>${escapeHtml(event.title)}</h1>
         <p class="text-muted text-sm" style="margin-bottom: var(--space-4);">
-          ${escapeHtml(t("detail.organizedBy"))} <strong>${escapeHtml(event.organizer_name || t("common.defaultOrganizer"))}</strong>
+          ${escapeHtml(t("detail.organizedBy"))}
+          ${
+            event.organizer_name
+              ? `<a class="organizer-filter-link" href="index.html?q=${encodeURIComponent(event.organizer_name)}" title="${escapeHtml(t("explore.filterByOrganizerTitle", { name: event.organizer_name }))}">${escapeHtml(event.organizer_name)}</a>`
+              : `<strong>${escapeHtml(t("common.defaultOrganizer"))}</strong>`
+          }
         </p>
 
         ${posterHtml}
@@ -166,6 +186,24 @@ function renderEventDetail(event, user) {
   }
 
   bindBookmarkButton(event.id);
+  bindCopyLinkButton(event);
+}
+
+function bindCopyLinkButton(event) {
+  const copyBtn = document.getElementById("copy-event-link-btn");
+  if (!copyBtn) {
+    return;
+  }
+
+  copyBtn.addEventListener("click", async () => {
+    const summary = `${event.title} — myITS Activity\n${window.location.href}`;
+    try {
+      await copyTextToClipboard(summary);
+      showToast({ message: t("toast.linkCopied"), type: "success" });
+    } catch {
+      showToast({ message: t("toast.copyFailed"), type: "error" });
+    }
+  });
 }
 
 function bindBookmarkButton(eventId) {
@@ -231,9 +269,27 @@ async function loadPage() {
   }
 
   detailContainer.innerHTML = `
-    <div class="state-box">
-      <h3>${escapeHtml(t("detail.loadingTitle"))}</h3>
-      <p>${escapeHtml(t("detail.loadingDesc"))}</p>
+    <div class="detail-layout" aria-busy="true" aria-label="${escapeHtml(t("detail.loadingTitle"))}">
+      <span class="sr-only">${escapeHtml(t("detail.loadingTitle"))}</span>
+      <article class="surface-card skeleton-card" aria-hidden="true">
+        <div class="skeleton-group">
+          <span class="skeleton skeleton-badge"></span>
+          <span class="skeleton skeleton-badge" style="width: 64px;"></span>
+          <span class="skeleton skeleton-badge" style="width: 58px;"></span>
+        </div>
+        <span class="skeleton skeleton-line skeleton-line--lg"></span>
+        <span class="skeleton skeleton-line skeleton-line--md" style="width: 38%;"></span>
+        <span class="skeleton skeleton-poster"></span>
+        <span class="skeleton skeleton-line"></span>
+        <span class="skeleton skeleton-line"></span>
+        <span class="skeleton skeleton-line" style="width: 82%;"></span>
+      </article>
+      <aside class="surface-card skeleton-card" aria-hidden="true">
+        <span class="skeleton skeleton-line skeleton-line--title" style="width: 64%;"></span>
+        <span class="skeleton skeleton-line"></span>
+        <span class="skeleton skeleton-line skeleton-line--md"></span>
+        <span class="skeleton skeleton-btn" style="width: 100%; height: 42px;"></span>
+      </aside>
     </div>
   `;
 

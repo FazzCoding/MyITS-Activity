@@ -8,7 +8,7 @@
   <script src="js/theme-init.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
@@ -23,12 +23,17 @@
 
       <main class="main-content">
         <div class="container">
-          <section class="hero-band">
-            <h1 id="explore-heading" data-i18n="explore.heading">Jelajah Kegiatan Pengembangan Diri ITS</h1>
-            <p id="explore-subtitle" class="hero-subtitle" data-i18n="explore.subtitle">
-              Temukan lomba, bootcamp, open recruitment, workshop, riset, dan kegiatan kampus lainnya lintas empat bidang pengembangan mahasiswa ITS.
-            </p>
+          <section class="hero-band hero-band--split">
+            <div class="hero-copy">
+              <h1 id="explore-heading" data-i18n="explore.heading">Jelajah Kegiatan Pengembangan Diri ITS</h1>
+              <p id="explore-subtitle" class="hero-subtitle" data-i18n="explore.subtitle">
+                Temukan lomba, bootcamp, open recruitment, workshop, riset, dan kegiatan kampus lainnya lintas empat bidang pengembangan mahasiswa ITS.
+              </p>
+            </div>
+            <div id="explore-stat-pills" class="hero-stat-pills" aria-live="polite"></div>
           </section>
+
+          <div id="quick-category-pills" class="category-pills-row" role="group" data-i18n-aria="explore.quickCatAria" aria-label="Filter cepat bidang"></div>
 
           <section class="filter-panel" data-i18n-aria="explore.filterAria" aria-label="Filter pencarian event">
             <form id="filter-form" class="filter-grid">
@@ -82,6 +87,35 @@
                 <button type="button" id="reset-filter-btn" class="btn btn-secondary" data-i18n="common.reset">Reset</button>
               </div>
             </form>
+
+            <div class="filter-subbar">
+              <div class="filter-subbar-left">
+                <button
+                  type="button"
+                  id="filter-my-interests-btn"
+                  class="interest-toggle-btn"
+                  aria-pressed="false"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                  <span data-i18n="explore.myInterestsBtn">Sesuai Minatku</span>
+                </button>
+                <a id="setup-interests-link" class="text-sm" href="personalization.html" data-i18n="explore.setupInterestsLink">
+                  Atur minat
+                </a>
+              </div>
+
+              <div class="filter-subbar-right">
+                <div class="sort-inline">
+                  <label for="filter-sort" data-i18n="explore.sortLabel">Urutkan</label>
+                  <select id="filter-sort" name="sort" class="form-select">
+                    <option value="newest" data-i18n="explore.sortNewest">Terbaru</option>
+                    <option value="deadline" data-i18n="explore.sortDeadline">Deadline Terdekat</option>
+                  </select>
+                </div>
+              </div>
+            </div>
           </section>
 
           <div id="results-meta" class="results-meta" aria-live="polite"></div>

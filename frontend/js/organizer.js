@@ -12,6 +12,7 @@ import { t } from "./i18n.js";
 import { showToast } from "./toast.js";
 
 const pageAlert = document.getElementById("page-alert");
+const kpiContainer = document.getElementById("organizer-kpi-container");
 const eventsContainer = document.getElementById("organizer-events-container");
 const openCreateBtn = document.getElementById("open-create-modal-btn");
 
@@ -113,7 +114,49 @@ function closeEventModal() {
   editingEventId = null;
 }
 
+function renderKpiSkeleton() {
+  if (!kpiContainer) {
+    return;
+  }
+  kpiContainer.innerHTML = Array.from({ length: 4 }, () => `
+    <div class="kpi-card" aria-hidden="true">
+      <span class="skeleton skeleton-line skeleton-line--sm" style="width: 68%;"></span>
+      <span class="skeleton skeleton-line skeleton-line--lg" style="width: 44px; height: 28px;"></span>
+    </div>
+  `).join("");
+}
+
+function renderKpiCards(events) {
+  if (!kpiContainer) {
+    return;
+  }
+  const list = Array.isArray(events) ? events : [];
+  const total = list.length;
+  const published = list.filter((ev) => ev.status === "published").length;
+  const pending = list.filter((ev) => ev.status === "pending").length;
+  const rejected = list.filter((ev) => ev.status === "rejected").length;
+
+  const cards = [
+    { label: t("organizer.kpiTotal"), value: total, tone: "" },
+    { label: t("organizer.kpiPublished"), value: published, tone: "kpi-card--success" },
+    { label: t("organizer.kpiPending"), value: pending, tone: "kpi-card--warning" },
+    { label: t("organizer.kpiRejected"), value: rejected, tone: "kpi-card--danger" },
+  ];
+
+  kpiContainer.innerHTML = cards
+    .map(
+      (card) => `
+        <article class="kpi-card ${card.tone}">
+          <span class="kpi-label">${escapeHtml(card.label)}</span>
+          <strong class="kpi-value">${card.value}</strong>
+        </article>
+      `
+    )
+    .join("");
+}
+
 function renderEventsTable(events) {
+  renderKpiCards(events);
   if (!events || events.length === 0) {
     eventsContainer.innerHTML = `
       <div class="state-box">
@@ -194,6 +237,9 @@ function renderEventsTable(events) {
 }
 
 function renderLoadError(message) {
+  if (kpiContainer) {
+    kpiContainer.innerHTML = "";
+  }
   eventsContainer.innerHTML = `
     <div class="state-box" role="alert">
       <h3>${escapeHtml(t("organizer.errorTitle"))}</h3>
@@ -210,10 +256,28 @@ function renderLoadError(message) {
 async function loadEvents() {
   hasLoadedEvents = false;
   lastLoadError = null;
+  renderKpiSkeleton();
+  const skeletonRows = Array.from({ length: 4 }, () => `
+    <div class="skeleton-table-row" aria-hidden="true">
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <span class="skeleton skeleton-line" style="width: 78%;"></span>
+        <span class="skeleton skeleton-badge" style="width: 96px;"></span>
+      </div>
+      <span class="skeleton skeleton-badge"></span>
+      <span class="skeleton skeleton-line" style="width: 64px;"></span>
+      <span class="skeleton skeleton-line" style="width: 92px;"></span>
+      <span class="skeleton skeleton-line" style="width: 58px;"></span>
+      <div class="skeleton-group">
+        <span class="skeleton skeleton-btn" style="width: 64px;"></span>
+        <span class="skeleton skeleton-btn" style="width: 64px;"></span>
+      </div>
+    </div>
+  `).join("");
+
   eventsContainer.innerHTML = `
-    <div class="state-box">
-      <h3>${escapeHtml(t("organizer.loadingTitle"))}</h3>
-      <p>${escapeHtml(t("organizer.loadingDesc"))}</p>
+    <div class="table-wrapper" aria-busy="true" aria-label="${escapeHtml(t("organizer.loadingTitle"))}">
+      <span class="sr-only">${escapeHtml(t("organizer.loadingTitle"))}</span>
+      ${skeletonRows}
     </div>
   `;
 

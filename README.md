@@ -101,6 +101,8 @@ MyITS-Activity/
     ├── bookmarks.html                   # Daftar event tersimpan (student)
     ├── organizer.html                   # Dashboard CRUD event (organizer)
     ├── admin.html                       # Panel moderasi event (admin)
+    ├── settings.html                    # Pengaturan mode tampilan & bahasa
+    ├── personalization.html             # Personalisasi warna aksen & preferensi bidang minat
     ├── login.html
     ├── register.html
     ├── assets/
@@ -121,6 +123,7 @@ MyITS-Activity/
         ├── config.js                    # Deteksi API_BASE_URL, label dinamis, format tanggal WIB
         ├── api.js                       # Wrapper fetch terpusat (Bearer token & parsing error standar)
         ├── auth.js                      # Sesi login, role guard, render sidebar/topbar & switcher bahasa
+        ├── quick-search.js              # Modal pencarian cepat (Ctrl+K / Cmd+K) dengan cache sesi
         ├── auth-pages.js                # Handler form login & register
         ├── explore.js                   # Filter, pencarian, dan pagination Explore
         ├── calendar.js                  # Grid kalender bulanan & panel agenda harian
@@ -128,7 +131,9 @@ MyITS-Activity/
         ├── event-detail.js              # Detail event & toggle bookmark
         ├── bookmarks.js                 # Daftar & hapus event tersimpan
         ├── organizer.js                 # CRUD event organizer
-        └── admin.js                     # Antrean moderasi admin
+        ├── admin.js                     # Antrean moderasi admin
+        ├── settings.js                  # Pengaturan tema terang/gelap & bahasa
+        └── personalization.js           # Pilihan warna aksen & preferensi bidang minat
 ```
 
 ---

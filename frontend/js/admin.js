@@ -12,11 +12,13 @@ import { t } from "./i18n.js";
 import { showToast } from "./toast.js";
 
 const alertBox = document.getElementById("admin-alert");
+const kpiContainer = document.getElementById("admin-kpi-container");
 const container = document.getElementById("admin-events-container");
 const tabButtons = Array.from(document.querySelectorAll(".tab-btn[data-status]"));
 
 let activeStatus = "pending";
 let lastItems = null;
+let allEventsForKpi = null;
 let lastErrorMessage = null;
 
 function showAlert(type, message) {
@@ -46,11 +48,77 @@ function setActiveTab(nextStatus) {
   });
 }
 
+function renderKpiSkeleton() {
+  if (!kpiContainer) {
+    return;
+  }
+  kpiContainer.innerHTML = Array.from({ length: 4 }, () => `
+    <div class="kpi-card" aria-hidden="true">
+      <span class="skeleton skeleton-line skeleton-line--sm" style="width: 68%;"></span>
+      <span class="skeleton skeleton-line skeleton-line--lg" style="width: 44px; height: 28px;"></span>
+    </div>
+  `).join("");
+}
+
+function renderKpiCards(allEvents) {
+  if (!kpiContainer) {
+    return;
+  }
+  const list = Array.isArray(allEvents) ? allEvents : [];
+  const pending = list.filter((ev) => ev.status === "pending").length;
+  const published = list.filter((ev) => ev.status === "published").length;
+  const rejected = list.filter((ev) => ev.status === "rejected").length;
+  const total = list.length;
+
+  const cards = [
+    { label: t("admin.kpiPending"), value: pending, tone: "kpi-card--warning" },
+    { label: t("admin.kpiPublished"), value: published, tone: "kpi-card--success" },
+    { label: t("admin.kpiRejected"), value: rejected, tone: "kpi-card--danger" },
+    { label: t("admin.kpiTotal"), value: total, tone: "" },
+  ];
+
+  kpiContainer.innerHTML = cards
+    .map(
+      (card) => `
+        <article class="kpi-card ${card.tone}">
+          <span class="kpi-label">${escapeHtml(card.label)}</span>
+          <strong class="kpi-value">${card.value}</strong>
+        </article>
+      `
+    )
+    .join("");
+}
+
 function renderLoading() {
+  if (!allEventsForKpi) {
+    renderKpiSkeleton();
+  }
+  const skeletonCards = Array.from({ length: 3 }, () => `
+    <div class="skeleton-card" aria-hidden="true">
+      <div class="skeleton-row">
+        <div class="skeleton-group">
+          <span class="skeleton skeleton-badge"></span>
+          <span class="skeleton skeleton-badge" style="width: 72px;"></span>
+        </div>
+        <span class="skeleton skeleton-badge" style="width: 82px;"></span>
+      </div>
+      <span class="skeleton skeleton-line skeleton-line--title"></span>
+      <span class="skeleton skeleton-line skeleton-line--md"></span>
+      <span class="skeleton skeleton-line"></span>
+      <div class="skeleton-footer">
+        <span class="skeleton skeleton-line skeleton-line--sm"></span>
+        <div class="skeleton-group">
+          <span class="skeleton skeleton-btn" style="width: 88px;"></span>
+          <span class="skeleton skeleton-btn" style="width: 80px;"></span>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
   container.innerHTML = `
-    <div class="state-box">
-      <h3>${escapeHtml(t("admin.loadingTitle"))}</h3>
-      <p>${escapeHtml(t("admin.loadingDesc"))}</p>
+    <div class="stack-list" aria-busy="true" aria-label="${escapeHtml(t("admin.loadingTitle"))}">
+      <span class="sr-only">${escapeHtml(t("admin.loadingTitle"))}</span>
+      ${skeletonCards}
     </div>
   `;
 }
@@ -167,6 +235,9 @@ function renderModerationCard(ev) {
 }
 
 function renderCurrentView() {
+  if (allEventsForKpi) {
+    renderKpiCards(allEventsForKpi);
+  }
   if (lastErrorMessage !== null) {
     renderError(lastErrorMessage);
     return;
@@ -181,14 +252,31 @@ function renderCurrentView() {
   container.innerHTML = `<div class="stack-list">${lastItems.map(renderModerationCard).join("")}</div>`;
 }
 
-async function loadEvents() {
+async function loadEvents({ refreshKpi = true } = {}) {
   lastErrorMessage = null;
+  if (refreshKpi) {
+    allEventsForKpi = null;
+  }
   renderLoading();
   try {
-    lastItems = await apiRequest(`/api/admin/events?status=${encodeURIComponent(activeStatus)}`);
+    if (refreshKpi) {
+      const [tabItems, allItems] = await Promise.all([
+        apiRequest(`/api/admin/events?status=${encodeURIComponent(activeStatus)}`),
+        activeStatus === "all"
+          ? Promise.resolve(null)
+          : apiRequest("/api/admin/events?status=all"),
+      ]);
+      lastItems = tabItems;
+      allEventsForKpi = activeStatus === "all" ? tabItems : allItems;
+    } else {
+      lastItems = await apiRequest(`/api/admin/events?status=${encodeURIComponent(activeStatus)}`);
+    }
     renderCurrentView();
   } catch (error) {
     lastItems = null;
+    if (refreshKpi && kpiContainer) {
+      kpiContainer.innerHTML = "";
+    }
     lastErrorMessage = error.message || "";
     renderError(lastErrorMessage);
   }
@@ -240,7 +328,7 @@ function bindEvents() {
       }
       hideAlert();
       setActiveTab(nextStatus);
-      loadEvents();
+      loadEvents({ refreshKpi: false });
     });
   });
 

@@ -448,10 +448,18 @@ async function loadData() {
   lastLoadError = null;
   calendarWrapper.classList.add("hidden");
   agendaPanel.classList.add("hidden");
+  const skeletonCells = Array.from({ length: 14 }, () => `
+    <div class="skeleton-cal-cell" aria-hidden="true">
+      <span class="skeleton skeleton-line" style="width: 24px; height: 20px;"></span>
+      <span class="skeleton skeleton-line" style="height: 18px;"></span>
+      <span class="skeleton skeleton-line" style="width: 72%; height: 18px;"></span>
+    </div>
+  `).join("");
+
   statusContainer.innerHTML = `
-    <div class="state-box">
-      <h3>${escapeHtml(t("calendar.loadingTitle"))}</h3>
-      <p>${escapeHtml(t("calendar.loadingDesc"))}</p>
+    <div class="calendar-card" aria-busy="true" aria-label="${escapeHtml(t("calendar.loadingTitle"))}">
+      <span class="sr-only">${escapeHtml(t("calendar.loadingTitle"))}</span>
+      <div class="skeleton-calendar-grid">${skeletonCells}</div>
     </div>
   `;
 

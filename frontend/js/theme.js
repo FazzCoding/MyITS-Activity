@@ -2,6 +2,26 @@ import { t } from "./i18n.js";
 import { showToast } from "./toast.js";
 
 export const THEME_STORAGE_KEY = "sinergi_theme";
+export const ACCENT_STORAGE_KEY = "sinergi_accent";
+export const INTERESTS_STORAGE_KEY = "sinergi_interests";
+
+export const ACCENT_OPTIONS = [
+  { id: "blue", swatch: "#013880", labelKey: "personalization.accentBlue" },
+  { id: "purple", swatch: "#6d28d9", labelKey: "personalization.accentPurple" },
+  { id: "pink", swatch: "#be185d", labelKey: "personalization.accentPink" },
+  { id: "orange", swatch: "#c2410c", labelKey: "personalization.accentOrange" },
+  { id: "green", swatch: "#15803d", labelKey: "personalization.accentGreen" },
+  { id: "teal", swatch: "#0f766e", labelKey: "personalization.accentTeal" },
+  { id: "cyan", swatch: "#0e7490", labelKey: "personalization.accentCyan" },
+];
+
+const VALID_ACCENT_IDS = new Set(ACCENT_OPTIONS.map((item) => item.id));
+const VALID_INTEREST_IDS = new Set([
+  "minat_bakat",
+  "kewirausahaan",
+  "manajerial",
+  "keilmiahan",
+]);
 
 export function getTheme() {
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
@@ -25,6 +45,66 @@ export function applyTheme(theme) {
 
 export function toggleTheme() {
   return applyTheme(getTheme() === "dark" ? "light" : "dark");
+}
+
+export function getAccent() {
+  const attr = document.documentElement.getAttribute("data-accent");
+  if (attr && VALID_ACCENT_IDS.has(attr)) {
+    return attr;
+  }
+  try {
+    const saved = localStorage.getItem(ACCENT_STORAGE_KEY);
+    if (saved && VALID_ACCENT_IDS.has(saved)) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage failures in restricted browser modes.
+  }
+  return "blue";
+}
+
+export function applyAccent(accent) {
+  const normalized = VALID_ACCENT_IDS.has(accent) ? accent : "blue";
+  if (normalized === "blue") {
+    document.documentElement.removeAttribute("data-accent");
+  } else {
+    document.documentElement.setAttribute("data-accent", normalized);
+  }
+
+  try {
+    localStorage.setItem(ACCENT_STORAGE_KEY, normalized);
+  } catch {
+    // Ignore storage failures in restricted browser modes.
+  }
+  return normalized;
+}
+
+export function getSavedInterests() {
+  try {
+    const raw = localStorage.getItem(INTERESTS_STORAGE_KEY);
+    if (!raw) {
+      return [];
+    }
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed.filter((item) => VALID_INTEREST_IDS.has(item));
+  } catch {
+    return [];
+  }
+}
+
+export function saveInterests(categories) {
+  const unique = Array.from(
+    new Set((Array.isArray(categories) ? categories : []).filter((item) => VALID_INTEREST_IDS.has(item)))
+  );
+  try {
+    localStorage.setItem(INTERESTS_STORAGE_KEY, JSON.stringify(unique));
+  } catch {
+    // Ignore storage failures in restricted browser modes.
+  }
+  return unique;
 }
 
 export function getThemeIconSvg(theme) {

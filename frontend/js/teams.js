@@ -1,6 +1,7 @@
 import { apiRequest } from "./api.js";
 import { getCurrentUser, renderNavbar } from "./auth.js";
 import {
+  copyTextToClipboard,
   escapeHtml,
   formatDateWIB,
   getCategoryLabel,
@@ -9,6 +10,8 @@ import {
 } from "./config.js";
 import { t } from "./i18n.js";
 import { showToast } from "./toast.js";
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 const headerActionContainer = document.getElementById("teams-header-action");
 const pageAlert = document.getElementById("teams-alert");
@@ -34,6 +37,8 @@ let currentUser = null;
 let publishedEvents = [];
 let lastItems = null;
 let lastErrorMessage = null;
+let searchDebounceTimer = null;
+let activeRequestId = 0;
 
 const filterState = {
   q: "",
@@ -99,10 +104,29 @@ function buildApiQuery() {
 
 function renderLoading() {
   teamsMeta.textContent = t("teams.loadingMeta");
+  const skeletonCards = Array.from({ length: 3 }, () => `
+    <div class="skeleton-card" aria-hidden="true">
+      <div class="skeleton-row">
+        <div class="skeleton-group">
+          <span class="skeleton skeleton-badge"></span>
+          <span class="skeleton skeleton-badge" style="width: 96px;"></span>
+        </div>
+        <span class="skeleton skeleton-badge" style="width: 76px;"></span>
+      </div>
+      <span class="skeleton skeleton-line skeleton-line--title"></span>
+      <span class="skeleton skeleton-line skeleton-line--md"></span>
+      <span class="skeleton skeleton-line"></span>
+      <div class="skeleton-footer">
+        <span class="skeleton skeleton-line skeleton-line--sm"></span>
+        <span class="skeleton skeleton-btn"></span>
+      </div>
+    </div>
+  `).join("");
+
   teamsContainer.innerHTML = `
-    <div class="state-box">
-      <h3>${escapeHtml(t("teams.loadingTitle"))}</h3>
-      <p>${escapeHtml(t("teams.loadingDesc"))}</p>
+    <div class="stack-list" aria-busy="true" aria-label="${escapeHtml(t("teams.loadingTitle"))}">
+      <span class="sr-only">${escapeHtml(t("teams.loadingTitle"))}</span>
+      ${skeletonCards}
     </div>
   `;
 }
@@ -223,6 +247,13 @@ function renderTeamCard(post) {
         <span class="text-muted text-sm">${escapeHtml(t("teams.waLabel"))} <strong>${escapeHtml(post.whatsapp_contact)}</strong></span>
         <div class="action-group">
           ${waBtnHtml}
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            data-team-copy="${post.id}"
+          >
+            ${escapeHtml(t("common.copyLink"))}
+          </button>
           ${ownerActionsHtml}
         </div>
       </div>
@@ -251,12 +282,20 @@ function renderCurrentView() {
 }
 
 async function loadTeamPosts() {
+  const requestId = ++activeRequestId;
   lastErrorMessage = null;
   renderLoading();
   try {
-    lastItems = await apiRequest(buildApiQuery());
+    const items = await apiRequest(buildApiQuery());
+    if (requestId !== activeRequestId) {
+      return;
+    }
+    lastItems = items;
     renderCurrentView();
   } catch (error) {
+    if (requestId !== activeRequestId) {
+      return;
+    }
     lastItems = null;
     lastErrorMessage = error.message || "";
     renderError(lastErrorMessage);
@@ -289,14 +328,31 @@ function closeTeamModal() {
   teamModal.classList.add("hidden");
 }
 
+function clearSearchDebounce() {
+  if (searchDebounceTimer) {
+    window.clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = null;
+  }
+}
+
 function applyFiltersFromForm() {
+  clearSearchDebounce();
   filterState.q = searchInput.value;
   filterState.category = categorySelect.value;
   filterState.status = statusSelect.value;
   loadTeamPosts();
 }
 
+function scheduleSearchFilter() {
+  clearSearchDebounce();
+  searchDebounceTimer = window.setTimeout(() => {
+    searchDebounceTimer = null;
+    applyFiltersFromForm();
+  }, SEARCH_DEBOUNCE_MS);
+}
+
 function resetFilters() {
+  clearSearchDebounce();
   searchInput.value = "";
   categorySelect.value = "";
   statusSelect.value = "open";
@@ -419,6 +475,8 @@ function bindEvents() {
     applyFiltersFromForm();
   });
 
+  searchInput.addEventListener("input", scheduleSearchFilter);
+
   [categorySelect, statusSelect].forEach((select) => {
     select.addEventListener("change", applyFiltersFromForm);
   });
@@ -453,7 +511,26 @@ function bindEvents() {
     }
   });
 
-  teamsContainer.addEventListener("click", (event) => {
+  teamsContainer.addEventListener("click", async (event) => {
+    const copyBtn = event.target.closest("button[data-team-copy]");
+    if (copyBtn) {
+      const teamId = Number.parseInt(copyBtn.dataset.teamCopy || "", 10);
+      const matched = Array.isArray(lastItems) ? lastItems.find((item) => item.id === teamId) : null;
+      if (matched) {
+        const shareUrl = matched.event_id
+          ? new URL(`event-detail.html?id=${encodeURIComponent(matched.event_id)}`, window.location.href).href
+          : window.location.href;
+        const summary = `${matched.competition_name} (${matched.roles_needed}) — myITS Activity\n${shareUrl}`;
+        try {
+          await copyTextToClipboard(summary);
+          showToast({ message: t("toast.linkCopied"), type: "success" });
+        } catch {
+          showToast({ message: t("toast.copyFailed"), type: "error" });
+        }
+      }
+      return;
+    }
+
     const toggleBtn = event.target.closest("button[data-team-toggle]");
     if (toggleBtn) {
       const teamId = Number.parseInt(toggleBtn.dataset.teamToggle || "", 10);

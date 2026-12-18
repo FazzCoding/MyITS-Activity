@@ -138,3 +138,60 @@ export function escapeHtml(value) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
+
+const wibDayFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Jakarta",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+export function getDeadlineUrgency(deadlineIso, availability = "open") {
+  if (availability !== "open" || !deadlineIso) {
+    return null;
+  }
+  const deadlineDate = new Date(deadlineIso);
+  if (Number.isNaN(deadlineDate.getTime()) || deadlineDate.getTime() <= Date.now()) {
+    return null;
+  }
+
+  const todayKey = wibDayFormatter.format(new Date());
+  const deadlineKey = wibDayFormatter.format(deadlineDate);
+  const [ty, tm, td] = todayKey.split("-").map(Number);
+  const [dy, dm, dd] = deadlineKey.split("-").map(Number);
+  const diffDays = Math.round(
+    (Date.UTC(dy, dm - 1, dd) - Date.UTC(ty, tm - 1, td)) / 86400000
+  );
+
+  if (diffDays < 0 || diffDays > 3) {
+    return null;
+  }
+
+  return {
+    daysLeft: diffDays,
+    label: diffDays === 0 ? t("urgency.today") : t("urgency.daysLeft", { days: diffDays }),
+    isToday: diffDays === 0,
+  };
+}
+
+export async function copyTextToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return true;
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  textarea.style.pointerEvents = "none";
+  document.body.appendChild(textarea);
+  textarea.select();
+  const ok = document.execCommand("copy");
+  textarea.remove();
+  if (!ok) {
+    throw new Error("Copy failed");
+  }
+  return true;
+}
